@@ -21,3 +21,6 @@ INSERT INTO admission (patient_id, doctor_id, bed_id, admission_date, discharge_
 UPDATE bed SET bed_status = 'Occupied' WHERE bed_id IN (1, 3, 5, 7, 9, 11);
 
 COMMIT;
+
+
+
