@@ -1,25 +1,24 @@
 -- =============================================
--- REPORT: Cancellation Statistics
--- Cancellation counts and rates by doctor/month
+-- REPORT: Revenue Report
+-- Total billed, discounts, net amount, payments
 -- =============================================
 
 SELECT 
-    d.doctor_id,
-    d.first_name || ' ' || d.last_name AS doctor_name,
-    dep.dept_name AS department,
-    COUNT(a.appointment_id) AS total_appointments,
-    SUM(CASE WHEN a.status = 'Cancelled' THEN 1 ELSE 0 END) AS cancelled_count,
-    SUM(CASE WHEN a.status = 'Completed' THEN 1 ELSE 0 END) AS completed_count,
-    SUM(CASE WHEN a.status = 'Scheduled' THEN 1 ELSE 0 END) AS scheduled_count,
-    SUM(CASE WHEN a.status = 'Rescheduled' THEN 1 ELSE 0 END) AS rescheduled_count,
-    ROUND(SUM(CASE WHEN a.status = 'Cancelled' THEN 1 ELSE 0 END) / COUNT(a.appointment_id) * 100, 1) || '%' AS cancellation_rate
-FROM doctor d
-JOIN department dep ON d.dept_id = dep.dept_id
-LEFT JOIN appointment a ON d.doctor_id = a.doctor_id
-GROUP BY d.doctor_id, d.first_name, d.last_name, dep.dept_name
-HAVING COUNT(a.appointment_id) > 0
-ORDER BY cancellation_rate DESC;
-
-
-
-
+    TO_CHAR(b.bill_date, 'YYYY-MM') AS bill_month,
+    COUNT(b.bill_id) AS total_bills,
+    SUM(b.total_amount) AS total_billed,
+    SUM(b.insurance_discount) AS total_discounts,
+    SUM(b.net_amount) AS total_net,
+    NVL(SUM(py.total_paid), 0) AS total_collected,
+    SUM(b.net_amount) - NVL(SUM(py.total_paid), 0) AS outstanding_balance,
+    SUM(CASE WHEN b.bill_status = 'Paid' THEN 1 ELSE 0 END) AS paid_bills,
+    SUM(CASE WHEN b.bill_status = 'Partially Paid' THEN 1 ELSE 0 END) AS partial_bills,
+    SUM(CASE WHEN b.bill_status = 'Pending' THEN 1 ELSE 0 END) AS pending_bills
+FROM billing b
+LEFT JOIN (
+    SELECT bill_id, SUM(amount_paid) AS total_paid
+    FROM payment
+    GROUP BY bill_id
+) py ON b.bill_id = py.bill_id
+GROUP BY TO_CHAR(b.bill_date, 'YYYY-MM')
+ORDER BY bill_month;
