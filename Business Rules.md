@@ -1,6 +1,6 @@
 # Business Rules Documentation
 ## DMDD Final Project — Hospital Management System
-### Team MedBase: Khushi Lakhlani & Rohan Dhall
+### Team: Khushi Lakhlani & Rohan Dhall
 ### Module: Doctor Management
 
 ---
