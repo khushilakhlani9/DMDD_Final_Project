@@ -50,3 +50,19 @@ FROM appointment
 WHERE doctor_id = 2 
   AND appointment_date = DATE '2026-05-12'
   AND status = 'Scheduled';
+  
+  
+  
+  SELECT COUNT(*) FROM appointment 
+WHERE doctor_id = 2 
+  AND appointment_date = DATE '2026-05-12'
+  AND status = 'Scheduled';
+  
+  
+  SELECT appointment_id, doctor_id, appointment_date, status 
+FROM appointment 
+WHERE doctor_id = 2 
+ORDER BY appointment_id DESC
+FETCH FIRST 10 ROWS ONLY;
+
+SELECT fn_is_doctor_available(2, DATE '2026-05-12', TIMESTAMP '2026-05-12 08:00:00') FROM dual;
