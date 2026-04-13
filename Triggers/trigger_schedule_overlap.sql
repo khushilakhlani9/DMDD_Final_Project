@@ -19,11 +19,5 @@ END;
 /
 
 
-
-
-
-
-
-
-
+DROP TRIGGER trg_schedule_overlap;
 
