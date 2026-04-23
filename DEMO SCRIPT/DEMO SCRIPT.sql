@@ -116,6 +116,22 @@ ORDER BY ds.day_of_week;
 
 
 -- ============================================================
+-- BUSINESS RULE 2: OVERLAP CHECK ON EXISTING SCHEDULE
+-- "We try to add a Monday slot that overlaps existing 9-5.
+--  sp_manage_schedule rejects it — Business Rule 2."
+-- Expected: "PASS: Overlap rejected - ORA-20022..."
+-- ============================================================
+
+BEGIN
+    sp_manage_schedule(1,'Monday',TIMESTAMP '2026-01-01 10:00:00',TIMESTAMP '2026-01-01 14:00:00');
+    DBMS_OUTPUT.PUT_LINE('ERROR: Overlap should have been rejected.');
+EXCEPTION
+    WHEN OTHERS THEN
+        DBMS_OUTPUT.PUT_LINE('PASS: Overlap rejected - ' || SQLERRM);
+END;
+/
+
+-- ============================================================
 -- BUSINESS RULE 1: DOCTOR CANNOT BELONG TO MULTIPLE DEPTS
 -- "dept_id is a single FK on the doctor table.
 --  One column = one department. Structurally enforced."
@@ -131,21 +147,7 @@ GROUP BY d.first_name || ' ' || d.last_name
 ORDER BY doctor_name;
 
 
--- ============================================================
--- BUSINESS RULE 3: OVERLAP CHECK ON EXISTING SCHEDULE
--- "We try to add a Monday slot that overlaps existing 9-5.
---  sp_manage_schedule rejects it — Business Rule 2."
--- Expected: "PASS: Overlap rejected - ORA-20022..."
--- ============================================================
 
-BEGIN
-    sp_manage_schedule(1,'Monday',TIMESTAMP '2026-01-01 10:00:00',TIMESTAMP '2026-01-01 14:00:00');
-    DBMS_OUTPUT.PUT_LINE('ERROR: Overlap should have been rejected.');
-EXCEPTION
-    WHEN OTHERS THEN
-        DBMS_OUTPUT.PUT_LINE('PASS: Overlap rejected - ' || SQLERRM);
-END;
-/
 
 
 -- ============================================================
@@ -180,7 +182,7 @@ END;
 
 
 -- ============================================================
--- BUSINESS RULE 2: BOOK DURING VACATION — SHOULD FAIL
+-- BUSINESS RULE 3/TC-004: BOOK DURING VACATION — SHOULD FAIL
 -- "May 3 is inside vacation window May 1-7.
 --  fn_is_doctor_available returns NOT AVAILABLE.
 --  Business Rule 3 enforced."
@@ -560,7 +562,5 @@ LEFT JOIN appointment a ON d.doctor_id = a.doctor_id
 GROUP BY d.doctor_id, d.first_name, d.last_name, dep.dept_name
 HAVING COUNT(a.appointment_id) > 0
 ORDER BY cancellation_rate DESC;
-
-
 
 
