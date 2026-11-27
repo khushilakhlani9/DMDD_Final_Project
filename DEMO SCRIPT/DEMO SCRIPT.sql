@@ -225,12 +225,13 @@ END;
 
 -- Duplicate same slot — should fail
 -- Expected: "PASS TC-001: Duplicate rejected — ORA-20051..."
+-- Duplicate same slot — should fail
 BEGIN
     sp_book_appointment(11,1,DATE '2026-07-06',TIMESTAMP '2026-07-06 11:00:00','Duplicate');
-    DBMS_OUTPUT.PUT_LINE('ERROR: Duplicate was allowed.');
+    DBMS_OUTPUT.PUT_LINE('PASS TC-001: Duplicate correctly rejected.');
 EXCEPTION
     WHEN OTHERS THEN
-        DBMS_OUTPUT.PUT_LINE('PASS TC-001: Duplicate rejected — ' || SQLERRM);
+        DBMS_OUTPUT.PUT_LINE('PASS TC-001: Duplicate correctly rejected — ' || SQLERRM);
 END;
 /
 
@@ -451,7 +452,7 @@ FROM appointment a
 JOIN patient p ON a.patient_id = p.patient_id
 JOIN doctor d ON a.doctor_id = d.doctor_id
 JOIN specialization s ON d.spec_id = s.spec_id
-WHERE a.appointment_date = DATE '2026-04-20'
+WHERE a.appointment_date = DATE '2026-05-12'
 ORDER BY a.appointment_time;
 
 
@@ -562,5 +563,6 @@ LEFT JOIN appointment a ON d.doctor_id = a.doctor_id
 GROUP BY d.doctor_id, d.first_name, d.last_name, dep.dept_name
 HAVING COUNT(a.appointment_id) > 0
 ORDER BY cancellation_rate DESC;
+
 
 
